@@ -84,9 +84,9 @@ export { OIL_RESERVE_RECOVERY_TIME } from "features/game/events/landExpansion/dr
 // otherwise they fall back to the legacy back-dated
 // `plantedAt` / `choppedAt` / `minedAt` + base duration. Calling these
 // instead of recomputing the formula ourselves keeps us off the
-// replication path (CLAUDE.md) and means the dashboard's countdowns stay
-// correct the moment SPEED_BOOSTS is enabled upstream — no overview change
-// needed. Covered slices: crops (#7382), trees (#7391), mines (#7392),
+// replication path (CLAUDE.md) and meant the dashboard's countdowns stayed
+// correct when SPEED_BOOSTS was released to every farm (#7982) — no
+// overview change needed. Covered slices: crops (#7382), trees (#7391), mines (#7392),
 // fruit (#7394), flowers (#7395), crop fertilisers (#7396 — Rapid Root /
 // Sproutroot Surprise are a per-plot window, so `getCropReadyAt` takes the
 // plot's `fertiliser` as a 4th arg, mirroring `getFruitReadyAt` +
@@ -125,8 +125,13 @@ export { getAnimalReadyAt } from "features/game/lib/animals";
 // queue-shaped helper instead of a `getXReadyAt(node)` one. Only cooking
 // buildings' `crafting` queues are windowed; the Fish Market's `processing`
 // queue is still plain `startAt + duration` upstream (processResource.ts),
-// so it keeps its stored readyAt.
-export { getCookingQueueReadyAts } from "features/game/lib/cookingReadiness";
+// so it keeps its stored readyAt. A building's oil tank is itself a speed
+// window over the queue (#7957), so the helper also takes the tank ledger —
+// read it with `getCookingOil`, exactly as upstream's own cooking UI does.
+export {
+  getCookingOil,
+  getCookingQueueReadyAts,
+} from "features/game/lib/cookingReadiness";
 // Crafting Box (#7654) — the second SEQUENTIAL windowed activity, same shape
 // as cooking: one box, one queue, a craft with no `startedAt` chains off the
 // derived time the box next frees up. Two crafting-only wrinkles the helper

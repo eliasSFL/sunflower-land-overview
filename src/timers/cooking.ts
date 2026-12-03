@@ -2,6 +2,7 @@ import {
   COOKABLES,
   getBoostIcon,
   getCookingAmount,
+  getCookingOil,
   getCookingQueueReadyAts,
   getItemIcon,
   getProcessedResourceAmount,
@@ -10,6 +11,7 @@ import {
   type BuildingName,
   type BuildingProduct,
   type CookableName,
+  type CookingBuildingName,
   type FarmActivityName,
   type GameState,
   type PlacedItem,
@@ -69,7 +71,7 @@ const isCookingTimerCategory = (
 // instance with `idle: true` so the section header still renders the
 // panel with a "Not cooking" body — same approach as Crafting Box.
 
-const COOKING_BUILDINGS: readonly BuildingName[] = [
+const COOKING_BUILDINGS: readonly CookingBuildingName[] = [
   "Fire Pit",
   "Bakery",
   "Deli",
@@ -142,9 +144,14 @@ function collectRawSlots(state: GameState): {
       // shows up in our countdown immediately. Legacy recipes (no
       // `baseDurationMs`) fall back to their stored value inside the
       // helper, so a part-migrated queue resolves correctly too.
+      //
+      // The building's oil tank speeds the queue up while it lasts
+      // (#7957), so pass its ledger too — `getCookingOil` is undefined
+      // for a building that still deducts oil per recipe.
       const readyAts = getCookingQueueReadyAts({
         crafting: queue,
         game: state,
+        oil: getCookingOil({ building: inst, buildingName: name }),
       });
       queue.forEach((recipe, slotIdx) => {
         slots.push({

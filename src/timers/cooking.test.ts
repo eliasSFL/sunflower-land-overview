@@ -14,12 +14,14 @@ vi.mock("../game/index.ts", () => ({
   getCookingAmount: vi.fn(),
   getProcessedResourceAmount: vi.fn(),
   getCookingQueueReadyAts: vi.fn(),
+  getCookingOil: vi.fn(),
   getBoostIcon: vi.fn((name: string) => `icon:${name}`),
   getItemIcon: vi.fn((name: string) => `icon:${name}`),
 }));
 
 import {
   getCookingAmount,
+  getCookingOil,
   getCookingQueueReadyAts,
   getProcessedResourceAmount,
   type GameState,
@@ -28,6 +30,7 @@ import { extractCookingTimers } from "./cooking.ts";
 import type { TimerContext } from "./types.ts";
 
 const mockReadyAts = vi.mocked(getCookingQueueReadyAts);
+const mockCookingOil = vi.mocked(getCookingOil);
 const mockCookingAmount = vi.mocked(getCookingAmount);
 const mockProcessedAmount = vi.mocked(getProcessedResourceAmount);
 
@@ -127,6 +130,31 @@ describe("extractCookingTimers", () => {
 
     expect(mockReadyAts.mock.calls[0][0].crafting).toHaveLength(2);
     expect(timers.map((t) => t.readyAt)).toEqual([NOW + 500, NOW + 900]);
+  });
+
+  // The oil tank is a speed window over the queue (#7957): leaving it out
+  // would show every oiled building's recipes finishing late.
+  it("passes each building's oil ledger to the queue helper", () => {
+    const oil = {
+      tank: 5,
+      settledAt: NOW,
+      ratePerDay: 1,
+      clockRatePerDay: 1,
+    };
+    mockCookingOil.mockReturnValue(oil);
+
+    extractCookingTimers(
+      stateWith({
+        "Fire Pit": [[{ name: "Boiled Eggs", readyAt: NOW + 1000 }]],
+      }),
+      ctx,
+    );
+
+    expect(mockCookingOil.mock.calls[0][0]).toMatchObject({
+      building: { id: "Fire Pit-0" },
+      buildingName: "Fire Pit",
+    });
+    expect(mockReadyAts.mock.calls[0][0].oil).toBe(oil);
   });
 
   // The subtle one. PRNG counters advance in claim order across ALL

@@ -10,7 +10,7 @@
 //   - Expired: a temporary booster (totem, hourglass, shrine) that is still
 //     placed but no longer `isTemporaryCollectibleActive`. Its expiry is
 //     the latest `getCollectibleExpiry` across placed copies, which folds
-//     in the SPEED_BOOSTS durations and any `extendedMs`.
+//     in the booster's duration and any `extendedMs`.
 //   - In chest: a placeable boost collectible (`isPlaceableCollectible`)
 //     with spare copies in the chest (`getChestItemCount` — inventory minus
 //     every placed copy) and none in effect (`isCollectibleBuilt`, or
